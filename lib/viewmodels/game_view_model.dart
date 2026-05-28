@@ -1,12 +1,17 @@
 import 'dart:math';
-
+import 'dart:async';
+import 'package:audioplayers/audioplayers.dart';
+import 'package:sensors_plus/sensors_plus.dart';
 import 'package:flutter/material.dart';
-
 import '../models/cell_model.dart';
 
 class GameViewModel extends ChangeNotifier {
 
   late List<CellModel> _cells;
+
+  final AudioPlayer _sfxPlayer = AudioPlayer();
+
+  StreamSubscription? _accelerometerSubscription;
 
   List<CellModel> get cells => _cells;
 
@@ -16,6 +21,34 @@ class GameViewModel extends ChangeNotifier {
 
   GameViewModel() {
     _generateBoard();
+    _initAccelerometer();
+  }
+
+  void _playSound(String fileName) async {
+
+    await _sfxPlayer.release();
+
+    await _sfxPlayer.play(
+      AssetSource('audio/$fileName'),
+    );
+  }
+
+  void _initAccelerometer() {
+
+    _accelerometerSubscription =
+        accelerometerEventStream().listen(
+
+      (AccelerometerEvent event) {
+
+        print(event.x.abs());
+
+        if (_isGameOver &&
+            event.x.abs() > 15.0) {
+
+          restartGame();
+        }
+      },
+    );
   }
 
   void _generateBoard() {
@@ -53,9 +86,26 @@ class GameViewModel extends ChangeNotifier {
 
     if (_cells[index].isBomb) {
 
+      _playSound('explosion.mp3');
+
       _isGameOver = true;
 
       _revealAll();
+
+    } else {
+
+      _playSound('click.mp3');
+    }
+
+    bool won = _cells
+        .where((cell) => !cell.isBomb)
+        .every((cell) => cell.isRevealed);
+
+    if (won) {
+
+      _playSound('victory.mp3');
+
+      _isGameOver = true;
     }
 
     notifyListeners();
@@ -76,5 +126,15 @@ class GameViewModel extends ChangeNotifier {
     _generateBoard();
 
     notifyListeners();
+  }
+
+  @override
+  void dispose() {
+
+    _accelerometerSubscription?.cancel();
+
+    _sfxPlayer.dispose();
+
+    super.dispose();
   }
 }
