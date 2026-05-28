@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
+import 'package:share_plus/share_plus.dart';
 import '../../viewmodels/game_view_model.dart';
 import '../widgets/mine_cell.dart';
 
@@ -28,6 +28,28 @@ class MinesweeperScreen extends StatelessWidget {
         title: const Text('Buscaminas'),
 
         actions: [
+
+          if (viewModel.isGameOver)
+
+          IconButton(
+
+            tooltip: 'Compartir',
+
+            icon: const Icon(Icons.share),
+
+            onPressed: () {
+
+              final String mensaje =
+                  '¡Acabo de jugar Buscaminas!\n'
+                  'Dificultad: $difficulty\n'
+                  'Tablero: ${gridSize}x$gridSize\n'
+                  '¡Intenta superarme!';
+
+              SharePlus.instance.share(
+                ShareParams(text: mensaje),
+              );
+            },
+          ),
 
           IconButton(
             tooltip: 'Reiniciar',
