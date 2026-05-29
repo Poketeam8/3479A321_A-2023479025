@@ -1,40 +1,36 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
-import '../../core/services/storage_service.dart';
+import '../../viewmodels/settings_view_model.dart';
 
 class MenuScreen extends StatefulWidget {
-  const MenuScreen({Key? key}) : super(key: key);
+
+  const MenuScreen({
+    Key? key,
+  }) : super(key: key);
 
   @override
-  State<MenuScreen> createState() => _MenuScreenState();
+  State<MenuScreen> createState() =>
+      _MenuScreenState();
 }
 
-class _MenuScreenState extends State<MenuScreen> {
+class _MenuScreenState
+    extends State<MenuScreen> {
 
   @override
   Widget build(BuildContext context) {
 
+    final settingsVM =
+        context.watch<SettingsViewModel>();
+
     final username =
-        StorageService.getUsername();
+        settingsVM.username;
 
     final difficulty =
-        StorageService.getDifficulty();
+        settingsVM.difficulty;
 
-    int gridSize;
-
-    switch (difficulty) {
-
-      case 'Medio':
-        gridSize = 12;
-        break;
-
-      case 'Difícil':
-        gridSize = 16;
-        break;
-
-      default:
-        gridSize = 8;
-    }
+    final gridSize =
+        settingsVM.gridSize;
 
     return Scaffold(
 
@@ -43,80 +39,183 @@ class _MenuScreenState extends State<MenuScreen> {
         centerTitle: true,
       ),
 
-      body: Center(
-        child: Column(
-          mainAxisAlignment:
-              MainAxisAlignment.center,
+      body: Padding(
 
-          children: [
+        padding: const EdgeInsets.all(24.0),
 
-            Text(
-              'Bienvenido $username',
+        child: Center(
 
-              style: const TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
-              ),
-            ),
+          child: Column(
 
-            const SizedBox(height: 15),
+            mainAxisAlignment:
+                MainAxisAlignment.center,
 
-            Text(
-              'Dificultad actual: $difficulty',
+            children: [
 
-              style: const TextStyle(
-                fontSize: 18,
-                color: Colors.white70,
-              ),
-            ),
+              const Icon(
 
-            const SizedBox(height: 30),
+                Icons.grid_on,
 
-            ElevatedButton(
-              onPressed: () => Navigator.pushNamed(
+                size: 80,
 
-                context,
-                '/game',
-
-                arguments: {
-                  'difficulty': difficulty,
-                  'gridSize': gridSize,
-                },
+                color: Colors.deepPurple,
               ),
 
-              child: const Text('Jugar'),
-            ),
+              const SizedBox(height: 16),
 
-            const SizedBox(height: 10),
+              Text(
 
-            ElevatedButton(
-              onPressed: () =>
+                '¡Hola, $username!',
+
+                style: const TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+              ),
+
+              const SizedBox(height: 32),
+
+              Card(
+
+                elevation: 4,
+
+                shape: RoundedRectangleBorder(
+
+                  borderRadius:
+                      BorderRadius.circular(12),
+                ),
+
+                child: Padding(
+
+                  padding: const EdgeInsets.all(8.0),
+
+                  child: Column(
+
+                    children: [
+
+                      const Text(
+
+                        'Configuración Actual',
+
+                        style: TextStyle(
+                          color: Colors.grey,
+                        ),
+                      ),
+
+                      const Divider(),
+
+                      ListTile(
+
+                        leading: const Icon(
+                          Icons.dashboard,
+                          color: Colors.deepPurple,
+                        ),
+
+                        title: Text(
+                          'Dificultad: $difficulty',
+                        ),
+
+                        subtitle: Text(
+                          'Tablero de ${gridSize}x$gridSize',
+                        ),
+
+                        trailing: IconButton(
+
+                          icon: const Icon(Icons.edit),
+
+                          onPressed: () {
+
+                            Navigator.pushNamed(
+                              context,
+                              '/settings',
+                            );
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 40),
+
+              SizedBox(
+
+                width: double.infinity,
+
+                height: 50,
+
+                child: ElevatedButton.icon(
+
+                  icon: const Icon(
+                    Icons.play_arrow,
+                    size: 28,
+                  ),
+
+                  label: const Text(
+
+                    'NUEVA PARTIDA',
+
+                    style: TextStyle(
+                      fontSize: 18,
+                    ),
+                  ),
+
+                  style: ElevatedButton.styleFrom(
+
+                    backgroundColor:
+                        Colors.deepPurple,
+
+                    foregroundColor:
+                        Colors.white,
+
+                    shape: RoundedRectangleBorder(
+
+                      borderRadius:
+                          BorderRadius.circular(8),
+                    ),
+                  ),
+
+                  onPressed: () {
+
+                    Navigator.pushNamed(
+
+                      context,
+
+                      '/game',
+
+                      arguments: {
+
+                        'difficulty': difficulty,
+
+                        'gridSize': gridSize,
+                      },
+                    );
+                  },
+                ),
+              ),
+
+              const SizedBox(height: 16),
+
+              TextButton.icon(
+
+                icon: const Icon(Icons.history),
+
+                label: const Text(
+                  'Ver Historial de Partidas',
+                ),
+
+                onPressed: () {
+
                   Navigator.pushNamed(
                     context,
                     '/history',
-                  ),
-
-              child: const Text('Ir a Historial'),
-            ),
-
-            const SizedBox(height: 10),
-
-            ElevatedButton(
-
-              onPressed: () async {
-
-                await Navigator.pushNamed(
-                  context,
-                  '/settings',
-                );
-
-                setState(() {});
-              },
-
-              child: const Text('Ajustes'),
-            ),
-          ],
+                  );
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -5,6 +5,7 @@ import '../../models/cell_model.dart';
 class MineCell extends StatelessWidget {
 
   final CellModel cell;
+
   final VoidCallback onTap;
 
   const MineCell({
@@ -16,25 +17,67 @@ class MineCell extends StatelessWidget {
   Widget _buildCellContent() {
 
     if (!cell.isRevealed) {
+
       return const SizedBox.shrink();
     }
 
     if (cell.isBomb) {
 
       return Image.asset(
+
         'assets/icons/Bomba.png',
+
         width: 30,
         height: 30,
+
         fit: BoxFit.contain,
       );
     }
 
-    return Text(
-      '${cell.index}',
+    if (cell.adjacentMines == 0) {
 
-      style: const TextStyle(
+      return const SizedBox.shrink();
+    }
+
+    Color numberColor;
+
+    switch (cell.adjacentMines) {
+
+      case 1:
+        numberColor = Colors.blue;
+        break;
+
+      case 2:
+        numberColor = Colors.green;
+        break;
+
+      case 3:
+        numberColor = Colors.red;
+        break;
+
+      case 4:
+        numberColor = Colors.purple;
+        break;
+
+      case 5:
+        numberColor = Colors.brown;
+        break;
+
+      default:
+        numberColor = Colors.black87;
+    }
+
+    return Text(
+
+      '${cell.adjacentMines}',
+
+      style: TextStyle(
+
         fontWeight: FontWeight.bold,
-        color: Color.fromARGB(255, 199, 43, 43),
+
+        fontSize: 20,
+
+        color: numberColor,
       ),
     );
   }
@@ -49,14 +92,17 @@ class MineCell extends StatelessWidget {
       onTap: onTap,
 
       child: Container(
+
         decoration: BoxDecoration(
 
           color: cell.isRevealed
-              ? const Color.fromARGB(255, 18, 2, 248)
+              ? const Color.fromARGB(255, 194, 194, 194)
               : theme.colorScheme.secondary,
 
           border: Border.all(
+
             color: theme.colorScheme.outline,
+
             width: 1.5,
           ),
         ),

@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
+
 import '../../viewmodels/game_view_model.dart';
 import '../widgets/mine_cell.dart';
 
 class MinesweeperScreen extends StatelessWidget {
-  const MinesweeperScreen({Key? key}) : super(key: key);
+
+  const MinesweeperScreen({
+    Key? key,
+  }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -24,6 +28,7 @@ class MinesweeperScreen extends StatelessWidget {
         args?['gridSize'] ?? 8;
 
     return Scaffold(
+
       appBar: AppBar(
         title: const Text('Buscaminas'),
 
@@ -43,6 +48,7 @@ class MinesweeperScreen extends StatelessWidget {
                   '¡Acabo de jugar Buscaminas!\n'
                   'Dificultad: $difficulty\n'
                   'Tablero: ${gridSize}x$gridSize\n'
+                  'Tiempo: ${viewModel.secondsElapsed}s\n'
                   '¡Intenta superarme!';
 
               SharePlus.instance.share(
@@ -52,7 +58,9 @@ class MinesweeperScreen extends StatelessWidget {
           ),
 
           IconButton(
+
             tooltip: 'Reiniciar',
+
             icon: const Icon(Icons.refresh),
 
             onPressed: () {
@@ -60,15 +68,17 @@ class MinesweeperScreen extends StatelessWidget {
               context
                   .read<GameViewModel>()
                   .restartGame();
-
             },
           ),
 
           IconButton(
+
             tooltip: 'Historial',
+
             icon: const Icon(Icons.history),
 
             onPressed: () {
+
               Navigator.pushNamed(
                 context,
                 '/history',
@@ -77,10 +87,13 @@ class MinesweeperScreen extends StatelessWidget {
           ),
 
           IconButton(
+
             tooltip: 'Acerca de',
+
             icon: const Icon(Icons.person_outline),
 
             onPressed: () {
+
               Navigator.pushNamed(
                 context,
                 '/about',
@@ -91,10 +104,13 @@ class MinesweeperScreen extends StatelessWidget {
       ),
 
       body: SafeArea(
+
         child: Column(
+
           children: [
 
             Container(
+
               height: 60,
 
               color: const Color.fromARGB(
@@ -105,25 +121,28 @@ class MinesweeperScreen extends StatelessWidget {
               ),
 
               child: Row(
+
                 mainAxisAlignment:
                     MainAxisAlignment.spaceEvenly,
 
                 children: [
 
                   Row(
-                    children: const [
 
-                      Icon(
+                    children: [
+
+                      const Icon(
                         Icons.timer,
                         color: Colors.black,
                       ),
 
-                      SizedBox(width: 5),
+                      const SizedBox(width: 5),
 
                       Text(
-                        '349s',
 
-                        style: TextStyle(
+                        '${viewModel.secondsElapsed}s',
+
+                        style: const TextStyle(
                           fontWeight:
                               FontWeight.bold,
                         ),
@@ -132,6 +151,7 @@ class MinesweeperScreen extends StatelessWidget {
                   ),
 
                   Row(
+
                     children: const [
 
                       Icon(
@@ -142,6 +162,7 @@ class MinesweeperScreen extends StatelessWidget {
                       SizedBox(width: 5),
 
                       Text(
+
                         '10',
 
                         style: TextStyle(
@@ -153,6 +174,7 @@ class MinesweeperScreen extends StatelessWidget {
                   ),
 
                   Row(
+
                     children: [
 
                       const Icon(
@@ -163,7 +185,8 @@ class MinesweeperScreen extends StatelessWidget {
                       const SizedBox(width: 5),
 
                       Text(
-                        '${gridSize * gridSize}',
+
+                        '${gridSize}x$gridSize',
 
                         style: const TextStyle(
                           fontWeight:
@@ -176,15 +199,20 @@ class MinesweeperScreen extends StatelessWidget {
               ),
             ),
 
+            const SizedBox(height: 10),
+
             Text(
+
               'Dificultad: $difficulty',
 
               style: const TextStyle(
                 fontWeight: FontWeight.bold,
+                fontSize: 18,
               ),
             ),
 
             Text(
+
               'Tamaño: $gridSize x $gridSize',
 
               style: const TextStyle(
@@ -192,12 +220,16 @@ class MinesweeperScreen extends StatelessWidget {
               ),
             ),
 
+            const SizedBox(height: 10),
+
             if (viewModel.isGameOver)
 
               const Padding(
+
                 padding: EdgeInsets.all(8.0),
 
                 child: Text(
+
                   'GAME OVER',
 
                   style: TextStyle(
@@ -211,22 +243,30 @@ class MinesweeperScreen extends StatelessWidget {
             const Divider(height: 1),
 
             Expanded(
+
               child: Center(
+
                 child: Padding(
+
                   padding:
                       const EdgeInsets.all(8.0),
 
                   child: AspectRatio(
+
                     aspectRatio: 1.0,
 
                     child: GridView.builder(
+
                       physics:
                           const NeverScrollableScrollPhysics(),
 
                       gridDelegate:
                           SliverGridDelegateWithFixedCrossAxisCount(
+
                         crossAxisCount: gridSize,
+
                         crossAxisSpacing: 2.0,
+
                         mainAxisSpacing: 2.0,
                       ),
 
@@ -240,6 +280,7 @@ class MinesweeperScreen extends StatelessWidget {
                             viewModel.cells[index];
 
                         return MineCell(
+
                           cell: currentCell,
 
                           onTap: () =>

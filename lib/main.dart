@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'viewmodels/game_view_model.dart';
 import 'core/services/storage_service.dart';
 import 'ui/screens/settings_screen.dart';
+import 'viewmodels/settings_view_model.dart';
 
 void main() async {
 
@@ -14,7 +15,21 @@ void main() async {
 
   await StorageService.init();
 
-  runApp(const MyApp());
+  runApp(
+
+    MultiProvider(
+
+      providers: [
+
+        ChangeNotifierProvider(
+          create: (_) => SettingsViewModel(),
+        ),
+
+      ],
+
+      child: const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -41,10 +56,22 @@ class MyApp extends StatelessWidget {
 
       routes: {
         '/menu': (context) => const MenuScreen(),
-        '/game': (context) => ChangeNotifierProvider(
-          create: (context) => GameViewModel(),
-          child: const MinesweeperScreen(),
-        ),
+        '/game': (context) {
+
+          final args =
+              ModalRoute.of(context)!
+                  .settings
+                  .arguments as Map<String, dynamic>;
+
+          return ChangeNotifierProvider(
+
+            create: (_) => GameViewModel(
+              gridSize: args['gridSize'],
+            ),
+
+            child: const MinesweeperScreen(),
+          );
+        },
         '/history': (context) => const HistoryScreen(),
         '/about': (context) => const AboutScreen(),
         '/settings': (context) => const SettingsScreen(),
